@@ -13,6 +13,7 @@ module Trie
 
 import Control.Monad (foldM)
 import qualified Data.IntMap as M
+import qualified Data.List as L
 import Data.Bifunctor (first)
 import Data.Maybe (fromMaybe)
 
@@ -50,7 +51,11 @@ insert (c:cs) x (Trie mbv Nothing) =
   Trie mbv (Just (M.insert c (insert cs x empty) mempty))
 
 fromList :: [([Int], a)] -> Trie a
-fromList = foldr (uncurry insert) mempty
+-- A right fold would need stack proportional to the length of the
+-- list, since insert is strict in the trie.  We do the same inserts,
+-- in the same order (so the first of several values for a key still
+-- wins), with a strict left fold over the reversed list.
+fromList = L.foldl' (flip (uncurry insert)) mempty . reverse
 
 alter :: (Maybe a -> Maybe a) -> [Int] -> Trie a -> Trie a
 alter f [] (Trie mbv mbm) = Trie (f mbv) mbm
