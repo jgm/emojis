@@ -1,5 +1,9 @@
 # emojis
 
+# 0.1.6.1
+
+  * Build the trie with a strict left fold.
+
 # 0.1.6
 
   * Update emoji data to Emoji 18.0. Added emojis again have no
